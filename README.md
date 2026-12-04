@@ -15,7 +15,7 @@ O TaskFlow é uma aplicação web de gerenciamento de tarefas (To-Do List) que p
 - Persistência de dados (as tarefas não somem ao recarregar a página).
 
 ## 🔗 Link do Projeto
-*(Aqui você coloca o link do GitHub Pages depois que fizer o deploy)*
+ https://pedrosantanavieira.github.io/taskflow/
 
 ## 🧠 O que eu aprendi
 Este projeto foi essencial para consolidar meus conhecimentos em manipulação de DOM e no uso de `localStorage` para persistir dados no front-end sem a necessidade de um banco de dados back-end. Também pratiquei a lógica de filtragem de arrays.
