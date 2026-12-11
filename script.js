@@ -1,106 +1,105 @@
-const taskForm = document.getElementById("taskForm");
-const taskInput = document.getElementById("taskInput");
-const taskList = document.getElementById("taskList");
-const taskCount = document.getElementById("taskCount");
-const filter = document.getElementById("filter");
-const emptyMessage = document.getElementById("emptyMessage");
+const taskInput = document.getElementById("task-input");
+const addBtn = document.getElementById("add-btn");
+const taskList = document.getElementById("task-list");
+const emptyMessage = document.getElementById("empty-message");
+const filterBtns = document.querySelectorAll(".filter-btn");
 
-let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+let tasks = JSON.parse(localStorage.getItem("tasksAdvanced")) || [];
+let currentFilter = "all";
 
 function saveTasks() {
-  localStorage.setItem("tasks", JSON.stringify(tasks));
+    localStorage.setItem("tasksAdvanced", JSON.stringify(tasks));
 }
 
 function renderTasks() {
-  taskList.innerHTML = "";
-
-  const selectedFilter = filter.value;
-
-  const filteredTasks = tasks.filter(function(task) {
-    if (selectedFilter === "pending") {
-      return !task.completed;
-    }
-
-    if (selectedFilter === "completed") {
-      return task.completed;
-    }
-
-    return true;
-  });
-
-  taskCount.textContent = tasks.length;
-
-  emptyMessage.style.display =
-    filteredTasks.length === 0 ? "block" : "none";
-
-  filteredTasks.forEach(function(task) {
-    const item = document.createElement("li");
-
-    item.className = "task-item";
-
-    if (task.completed) {
-      item.classList.add("completed");
-    }
-
-    const checkbox = document.createElement("input");
-    checkbox.type = "checkbox";
-    checkbox.checked = task.completed;
-
-    checkbox.addEventListener("change", function() {
-      task.completed = checkbox.checked;
-      saveTasks();
-      renderTasks();
+    taskList.innerHTML = "";
+    
+    const filteredTasks = tasks.filter(function(task) {
+        if (currentFilter === "pending") return !task.completed;
+        if (currentFilter === "completed") return task.completed;
+        return true;
     });
 
-    const text = document.createElement("span");
-    text.className = "task-text";
-    text.textContent = task.name;
+    emptyMessage.style.display = filteredTasks.length === 0 ? "block" : "none";
 
-    const deleteButton = document.createElement("button");
-    deleteButton.className = "delete-button";
-    deleteButton.textContent = "Excluir";
+    filteredTasks.forEach(function(task) {
+        const li = document.createElement("li");
+        if (task.completed) li.classList.add("completed");
 
-    deleteButton.addEventListener("click", function() {
-      tasks = tasks.filter(function(currentTask) {
-        return currentTask.id !== task.id;
-      });
+        const textSpan = document.createElement("span");
+        textSpan.className = "task-text";
+        textSpan.textContent = task.name;
+        
+        textSpan.addEventListener("click", function() {
+            task.completed = !task.completed;
+            saveTasks();
+            renderTasks();
+        });
 
-      saveTasks();
-      renderTasks();
+        const btnGroup = document.createElement("div");
+        btnGroup.className = "btn-group";
+
+        const editBtn = document.createElement("button");
+        editBtn.textContent = "Editar";
+        editBtn.className = "btn-action";
+        editBtn.style.backgroundColor = "#4299e1";
+        
+        editBtn.addEventListener("click", function() {
+            const novoNome = prompt("Edite o nome da tarefa:", task.name);
+            if (novoNome !== null && novoNome.trim() !== "") {
+                task.name = novoNome.trim();
+                saveTasks();
+                renderTasks();
+            }
+        });
+
+        const removeBtn = document.createElement("button");
+        removeBtn.textContent = "Excluir";
+        removeBtn.className = "btn-action btn-remove";
+        
+        removeBtn.addEventListener("click", function() {
+            tasks = tasks.filter(function(t) { return t.id !== task.id; });
+            saveTasks();
+            renderTasks();
+        });
+
+        btnGroup.appendChild(editBtn);
+        btnGroup.appendChild(removeBtn);
+
+        li.appendChild(textSpan);
+        li.appendChild(btnGroup);
+        taskList.appendChild(li);
     });
-
-    item.appendChild(checkbox);
-    item.appendChild(text);
-    item.appendChild(deleteButton);
-
-    taskList.appendChild(item);
-  });
 }
 
-taskForm.addEventListener("submit", function(event) {
-  event.preventDefault();
+function addTask() {
+    const name = taskInput.value.trim();
+    if (name === "") {
+        alert("Digite uma tarefa válida.");
+        return;
+    }
 
-  const taskName = taskInput.value.trim();
+    const newTask = {
+        id: Date.now(),
+        name: name,
+        completed: false
+    };
 
-  if (taskName === "") {
-    return;
-  }
+    tasks.push(newTask);
+    saveTasks();
+    renderTasks();
+    taskInput.value = "";
+}
 
-  const newTask = {
-    id: Date.now(),
-    name: taskName,
-    completed: false
-  };
+addBtn.addEventListener("click", addTask);
 
-  tasks.push(newTask);
-
-  saveTasks();
-
-  taskInput.value = "";
-
-  renderTasks();
+filterBtns.forEach(function(btn) {
+    btn.addEventListener("click", function() {
+        filterBtns.forEach(function(b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+        currentFilter = btn.getAttribute("data-filter");
+        renderTasks();
+    });
 });
-
-filter.addEventListener("change", renderTasks);
 
 renderTasks();
